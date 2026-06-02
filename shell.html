@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="https://cdn.simplecss.org/simple.min.css">
+    <title>GAME</title>
+  </head>
+  <body style="background-color: #1e1e2e;">
+    <main style="display: flex; flex-direction: column; align-items: center;">
+        <h1 style=" color: white; font-family: Verdana; text-shadow: 2px 2px 4px rgba(0,0,0,0.4); margin: 10; text-align:center;">
+        	POKEMON GENERATOR :)
+        </h1>
+      </header>
+
+	  <section style="display: flex; flex-direction: row; gap: 200px; height: 50vh; align-items:center;">
+		<div id="pokemon1" style="display: flex; flex-direction: column; align-items: center; justify-content:center; gap: 10px;">
+			<img id="image" src=""  alt="Placeholder pokemon1"></img>
+			<div id="nom" style="text-align:center;">
+				Nom: Inconnu
+			</div>
+		</div>
+		<div id="pokemon2" style="display: flex; flex-direction: column; align-items: center; gap: 10px;">
+			<img id="image" src="" alt="Placeholder pokemon2"></img>
+			<div id="nom" style="text-align:center;">
+				Nom: Inconnu
+			</div>
+		</div>
+		<div id="pokemon3" style="display: flex; flex-direction: column; align-items: center; gap: 10px;">
+			<img id="image" src="" alt="Placeholder pokemon3"></img>
+			<div id="nom" style="text-align:center;">
+				Nom: Inconnu
+			</div>
+		</div>
+
+	  </section>
+        
+        <button style="display:flex; align-items:center;" id="buttonRandom" onclick="rollPokemon()"><img id="img" src="" width="30px" height="30px" alt="Placeholder image"></img>Random</button>
+
+    <footer style=" display: flex; gap: calc(var(--spacing)*3);">
+    	<p class=" mb-5 text-[#99A1AF] cursor-default">Made by Le plus fort</p>
+    </footer>
+    </main>
+
+	<script type="module">
+		const pokeball = await requestAPI("https://pokeapi.co/api/v2/item/poke-ball/");
+		const spritePokeball = pokeball.sprites.default;
+
+		const img = document.getElementById("img").setAttribute("src", spritePokeball);
+    
+		const dataID = [
+			"pokemon1",
+			"pokemon2",
+			"pokemon3",
+		];
+
+		const maxPokemon = 1000;
+
+		async function requestAPI(url) {
+			try {
+				const response = await fetch(url);
+				if (!response.ok) {
+					throw new Error(`Reponse status: ${response.status}`);
+				}
+
+				return await response.json();
+			} catch (error) {
+				console.error(error.message);
+			}
+		}
+		
+		let pokemons = [];
+		document.getElementById("buttonRandom").onclick = async() => {
+			
+			for (let i = 0; i < dataID.length; i++) {
+				const pokemonID = Math.floor(Math.random() * maxPokemon);
+				const pokemon = await requestAPI(`https://pokeapi.co/api/v2/pokemon/${pokemonID}/`);
+				const pokemonSprite = pokemon.sprites.front_default;
+				pokemons[i] = {
+					name: pokemon.name,
+					sprite: pokemonSprite,
+				}
+			}
+			for (let i = 0; i < dataID.length; i++) {
+				const divPokemon = document.getElementById(dataID[i]);
+				for (let indexChildren = 0; indexChildren < divPokemon.children.length; ++indexChildren) {
+					const divChildren = divPokemon.children[indexChildren];
+					console.log(divChildren.id);
+					switch (divChildren.id) {
+						case "image": {
+							// Change image
+							divChildren.setAttribute("src", pokemons[i].sprite);
+						} break;
+						case "nom": {
+							divChildren.innerHTML = `Nom: <strong>${pokemons[i].name}</strong>`;
+						} break;
+					}
+				}
+			}
+		}
+  </script>
+  </body>
+</html>
